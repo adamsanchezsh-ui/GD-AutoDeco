@@ -7,15 +7,30 @@ Built with [Geode](https://geode-sdk.org/).
 ## Features
 
 - **Menu with template selection**
-- Automatic background replacement
-- Smart spike adjustment / replacement
-- Multiple styles:
-  - Modern Clean
-  - Classic 1.9
-  - Neon Glow
-  - Minimal Dark
-  - Atmospheric
+- Automatic background + ground replacement
+- Smart spike coloring (many spike IDs supported)
+- Block recoloring
+- Special **Hell / Gluttony** theme support
 - Easy to expand with your own templates
+
+## Templates
+
+| Template              | Style                              |
+|-----------------------|------------------------------------|
+| Modern Clean          | Clean modern look                  |
+| Classic 1.9           | Old school GD                      |
+| Neon Glow             | Bright neon colors                 |
+| Minimal Dark          | Dark & minimal                     |
+| Atmospheric           | Moody atmosphere                   |
+| **Locked In Gluttony**| Hell theme – Gate → entrance to Hell. Blood red spikes, crimson blocks, fire accents |
+
+### Locked In Gluttony
+Specially made for the level **"Locked In Gluttony"**.
+- Dark hellish background
+- Blood-red spikes
+- Dark crimson blocks
+- Fire/lava accent colors
+- Designed around the concept: **Gate at the beginning → descent into Hell**
 
 ## Installation
 
@@ -26,8 +41,7 @@ Built with [Geode](https://geode-sdk.org/).
 ## Building
 
 ```bash
-geode new
-# or manually:
+# Make sure GEODE_SDK is set
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
@@ -35,21 +49,12 @@ cmake --build build --config Release
 ## How to use
 
 1. Open the level editor
-2. Press the AutoDeco button (or open the menu)
-3. Select a template
+2. Click the **AutoDeco** button
+3. Select a template (especially **Locked In Gluttony**)
 4. Click **Apply Deco**
-
-## Templates
-
-| Template       | Style              |
-|----------------|--------------------|
-| Modern Clean   | Clean modern look  |
-| Classic 1.9    | Old school GD      |
-| Neon Glow      | Bright neon colors |
-| Minimal Dark   | Dark & minimal     |
-| Atmospheric    | Moody atmosphere   |
 
 ## Credits
 
 - Made with Geode
 - Created for the GD community
+- Special template for *Locked In Gluttony*
