@@ -1,60 +1,59 @@
-# AutoDeco for Geometry Dash
+# AutoDeco
 
-**Automatic level decoration mod** with templates, backgrounds, spikes and more.
+High quality automatic decoration mod for Geometry Dash.
 
-Built with [Geode](https://geode-sdk.org/).
+**Version 1.1.0** – ready for Geode
 
 ## Features
 
-- **Menu with template selection**
-- Automatic background + ground replacement
-- Smart spike coloring (many spike IDs supported)
-- Block recoloring
-- Special **Hell / Gluttony** theme support
-- Easy to expand with your own templates
+- Beautiful preset templates
+- **Locked In Gluttony** hell theme (Gate → Hell)
+- Select All button
+- Change background independently
+- Good color separation (spikes / blocks / accents)
+- Clean Geode structure
 
 ## Templates
 
-| Template              | Style                              |
-|-----------------------|------------------------------------|
-| Modern Clean          | Clean modern look                  |
-| Classic 1.9           | Old school GD                      |
-| Neon Glow             | Bright neon colors                 |
-| Minimal Dark          | Dark & minimal                     |
-| Atmospheric           | Moody atmosphere                   |
-| **Locked In Gluttony**| Hell theme – Gate → entrance to Hell. Blood red spikes, crimson blocks, fire accents |
+| Template              | Description                              |
+|-----------------------|------------------------------------------|
+| Modern Clean          | Soft modern blue look                    |
+| Classic 1.9           | Nostalgic old GD                         |
+| Neon Glow             | Strong neon                              |
+| Minimal Dark          | Very dark minimal                        |
+| Atmospheric           | Moody purple                             |
+| **Locked In Gluttony**| Main hell theme – blood & fire           |
+| Infernal              | Even darker hell                         |
+| Frozen Hell           | Cold + blood hybrid                      |
 
-### Locked In Gluttony
-Specially made for the level **"Locked In Gluttony"**.
-- Dark hellish background
-- Blood-red spikes
-- Dark crimson blocks
-- Fire/lava accent colors
-- Designed around the concept: **Gate at the beginning → descent into Hell**
+## How to install
 
-## Installation
+### Option A – From source (recommended while developing)
 
-1. Install [Geode](https://geode-sdk.org/install)
-2. Download the latest release from [Releases](https://github.com/adamsanchezsh-ui/GD-AutoDeco/releases)
-3. Put the `.geode` file into your mods folder
-
-## Building
+1. Install [Geode](https://geode-sdk.org)
+2. Clone this repo
+3. Set `GEODE_SDK` environment variable
+4. Build:
 
 ```bash
-# Make sure GEODE_SDK is set
 cmake -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build --config Release
 ```
 
-## How to use
+5. The `.geode` file will appear in the build folder → put it into your Geometry Dash mods folder.
 
-1. Open the level editor
-2. Click the **AutoDeco** button
-3. Select a template (especially **Locked In Gluttony**)
-4. Click **Apply Deco**
+### Option B – Release
+
+When a release is published, just download the `.geode` file and drop it into the mods folder.
+
+## Usage
+
+1. Open Level Editor
+2. Click **AutoDeco** button
+3. Choose template → **Apply Template**
+4. Or use **BG < >** + **Apply BG Only** to change only background
+5. Use **Select All** button anytime
 
 ## Credits
 
-- Made with Geode
-- Created for the GD community
-- Special template for *Locked In Gluttony*
+Made for the level **Locked In Gluttony** and the GD community.

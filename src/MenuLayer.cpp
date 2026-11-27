@@ -18,55 +18,69 @@ bool AutoDecoMenu::init() {
     if (!FLAlertLayer::init(150)) return false;
 
     m_templates = AutoDeco::getTemplates();
-
     auto winSize = CCDirector::get()->getWinSize();
 
-    // Bigger background for more templates
     auto bg = CCScale9Sprite::create("GJ_square01.png");
-    bg->setContentSize({400, 320});
+    bg->setContentSize({420, 340});
     bg->setPosition(winSize / 2);
     m_mainLayer->addChild(bg);
 
-    // Title
     auto title = CCLabelBMFont::create("AutoDeco", "bigFont.fnt");
-    title->setScale(0.72f);
-    title->setPosition({winSize.width / 2, winSize.height / 2 + 130});
+    title->setScale(0.7f);
+    title->setPosition({winSize.width / 2, winSize.height / 2 + 140});
     m_mainLayer->addChild(title);
 
-    // Subtitle
-    auto subtitle = CCLabelBMFont::create("Select a template", "chatFont.fnt");
-    subtitle->setScale(0.55f);
-    subtitle->setColor({180, 180, 180});
-    subtitle->setPosition({winSize.width / 2, winSize.height / 2 + 105});
+    auto subtitle = CCLabelBMFont::create("Templates + Custom Colors & Background", "chatFont.fnt");
+    subtitle->setScale(0.5f);
+    subtitle->setColor({170, 170, 170});
+    subtitle->setPosition({winSize.width / 2, winSize.height / 2 + 115});
     m_mainLayer->addChild(subtitle);
 
     setupMenu();
 
-    // Apply button
+    // Bottom buttons
     auto applyBtn = CCMenuItemSpriteExtra::create(
-        ButtonSprite::create("Apply Deco", "bigFont.fnt", "GJ_button_01.png", 0.7f),
-        this,
-        menu_selector(AutoDecoMenu::onApply)
+        ButtonSprite::create("Apply Template", "bigFont.fnt", "GJ_button_01.png", 0.6f),
+        this, menu_selector(AutoDecoMenu::onApply)
     );
-    applyBtn->setPosition({winSize.width / 2 - 90, winSize.height / 2 - 125});
+    applyBtn->setPosition({winSize.width / 2 - 100, winSize.height / 2 - 135});
 
-    // Close button
     auto closeBtn = CCMenuItemSpriteExtra::create(
-        ButtonSprite::create("Close", "bigFont.fnt", "GJ_button_06.png", 0.7f),
-        this,
-        menu_selector(AutoDecoMenu::onClose)
+        ButtonSprite::create("Close", "bigFont.fnt", "GJ_button_06.png", 0.6f),
+        this, menu_selector(AutoDecoMenu::onClose)
     );
-    closeBtn->setPosition({winSize.width / 2 + 90, winSize.height / 2 - 125});
+    closeBtn->setPosition({winSize.width / 2 + 100, winSize.height / 2 - 135});
+
+    // Background controls
+    auto prevBG = CCMenuItemSpriteExtra::create(
+        ButtonSprite::create("< BG", "bigFont.fnt", "GJ_button_04.png", 0.45f),
+        this, menu_selector(AutoDecoMenu::onPrevBG)
+    );
+    prevBG->setPosition({winSize.width / 2 - 130, winSize.height / 2 - 95});
+
+    auto nextBG = CCMenuItemSpriteExtra::create(
+        ButtonSprite::create("BG >", "bigFont.fnt", "GJ_button_04.png", 0.45f),
+        this, menu_selector(AutoDecoMenu::onNextBG)
+    );
+    nextBG->setPosition({winSize.width / 2 + 130, winSize.height / 2 - 95});
+
+    auto applyBG = CCMenuItemSpriteExtra::create(
+        ButtonSprite::create("Apply BG Only", "bigFont.fnt", "GJ_button_05.png", 0.5f),
+        this, menu_selector(AutoDecoMenu::onCustomBG)
+    );
+    applyBG->setPosition({winSize.width / 2, winSize.height / 2 - 95});
 
     auto bottomMenu = CCMenu::create();
     bottomMenu->setPosition({0, 0});
     bottomMenu->addChild(applyBtn);
     bottomMenu->addChild(closeBtn);
+    bottomMenu->addChild(prevBG);
+    bottomMenu->addChild(nextBG);
+    bottomMenu->addChild(applyBG);
     m_mainLayer->addChild(bottomMenu);
 
     this->setTouchEnabled(true);
     this->setKeypadEnabled(true);
-
     return true;
 }
 
@@ -76,42 +90,26 @@ void AutoDecoMenu::setupMenu() {
     m_templateMenu = CCMenu::create();
     m_templateMenu->setPosition({0, 0});
 
-    float startY = winSize.height / 2 + 70;
-    float spacing = 28.f;
+    float startY = winSize.height / 2 + 80;
+    float spacing = 26.f;
 
     for (size_t i = 0; i < m_templates.size(); ++i) {
         auto& tmpl = m_templates[i];
+        std::string name = tmpl.name;
 
-        std::string displayName = tmpl.name;
+        if (tmpl.isHellTheme) name = "> " + name + " <";
 
-        // Special highlight for Gluttony template
-        if (tmpl.isHellTheme) {
-            displayName = ">> " + displayName + " <<";
-        }
+        auto label = CCLabelBMFont::create(name.c_str(), "bigFont.fnt");
+        label->setScale(0.40f);
 
-        auto label = CCLabelBMFont::create(displayName.c_str(), "bigFont.fnt");
-        label->setScale(0.42f);
-
-        auto btn = CCMenuItemSpriteExtra::create(
-            label,
-            this,
-            menu_selector(AutoDecoMenu::onTemplateSelect)
-        );
+        auto btn = CCMenuItemSpriteExtra::create(label, this, menu_selector(AutoDecoMenu::onTemplateSelect));
         btn->setTag(static_cast<int>(i));
         btn->setPosition({winSize.width / 2, startY - i * spacing});
 
         if (static_cast<int>(i) == m_selectedIndex) {
-            if (tmpl.isHellTheme) {
-                label->setColor({255, 80, 50}); // hell red
-            } else {
-                label->setColor({100, 255, 150});
-            }
+            label->setColor(tmpl.isHellTheme ? ccColor3B{255, 70, 50} : ccColor3B{100, 255, 150});
         } else {
-            if (tmpl.isHellTheme) {
-                label->setColor({200, 90, 70});
-            } else {
-                label->setColor({220, 220, 220});
-            }
+            label->setColor(tmpl.isHellTheme ? ccColor3B{200, 90, 70} : ccColor3B{210, 210, 210});
         }
 
         m_templateMenu->addChild(btn);
@@ -124,17 +122,16 @@ void AutoDecoMenu::onTemplateSelect(CCObject* sender) {
     auto btn = static_cast<CCMenuItemSpriteExtra*>(sender);
     m_selectedIndex = btn->getTag();
 
-    // Update colors
     for (auto child : CCArrayExt<CCNode*>(m_templateMenu->getChildren())) {
         if (auto item = typeinfo_cast<CCMenuItemSpriteExtra*>(child)) {
             if (auto label = typeinfo_cast<CCLabelBMFont*>(item->getNormalImage())) {
                 int tag = item->getTag();
-                bool isHell = (tag < static_cast<int>(m_templates.size()) && m_templates[tag].isHellTheme);
+                bool isHell = m_templates[tag].isHellTheme;
 
                 if (tag == m_selectedIndex) {
-                    label->setColor(isHell ? ccColor3B{255, 80, 50} : ccColor3B{100, 255, 150});
+                    label->setColor(isHell ? ccColor3B{255, 70, 50} : ccColor3B{100, 255, 150});
                 } else {
-                    label->setColor(isHell ? ccColor3B{200, 90, 70} : ccColor3B{220, 220, 220});
+                    label->setColor(isHell ? ccColor3B{200, 90, 70} : ccColor3B{210, 210, 210});
                 }
             }
         }
@@ -148,10 +145,6 @@ void AutoDecoMenu::onApply(CCObject*) {
         return;
     }
 
-    if (m_selectedIndex < 0 || m_selectedIndex >= static_cast<int>(m_templates.size())) {
-        return;
-    }
-
     const auto& tmpl = m_templates[m_selectedIndex];
     AutoDeco::applyTemplate(editor, tmpl);
 
@@ -159,10 +152,27 @@ void AutoDecoMenu::onApply(CCObject*) {
 
     std::string msg = "Template <cy>" + tmpl.name + "</c> applied!";
     if (tmpl.isHellTheme) {
-        msg = "<cr>Locked In Gluttony</c> theme applied.\nGate opens... welcome to Hell.";
+        msg = "<cr>" + tmpl.name + "</c> applied.\nGate opens... welcome to Hell.";
     }
-
     FLAlertLayer::create("AutoDeco", msg, "Nice")->show();
+}
+
+void AutoDecoMenu::onCustomBG(CCObject*) {
+    auto editor = LevelEditorLayer::get();
+    if (!editor) return;
+
+    AutoDeco::setBackground(editor, m_customBG, m_customGround);
+    FLAlertLayer::create("Background", "Background applied!", "OK")->show();
+}
+
+void AutoDecoMenu::onNextBG(CCObject*) {
+    m_customBG = (m_customBG % 20) + 1;
+    m_customGround = (m_customGround % 15) + 1;
+}
+
+void AutoDecoMenu::onPrevBG(CCObject*) {
+    m_customBG = m_customBG <= 1 ? 20 : m_customBG - 1;
+    m_customGround = m_customGround <= 1 ? 15 : m_customGround - 1;
 }
 
 void AutoDecoMenu::onClose(CCObject*) {
