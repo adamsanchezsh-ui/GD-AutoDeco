@@ -3,6 +3,7 @@
 #include <Geode/binding/LevelEditorLayer.hpp>
 #include <Geode/binding/LevelSettingsObject.hpp>
 #include <Geode/binding/GameObject.hpp>
+#include <cmath>
 
 using namespace geode::prelude;
 
@@ -12,73 +13,138 @@ struct Template {
     int ground;
     ccColor3B spikeCol;
     ccColor3B blockCol;
+    ccColor3B glowCol;
     bool hell;
 };
 
 static std::vector<Template> g_templates = {
-    {"Modern Clean", 13, 7, {170,200,255}, {90,130,190}, false},
-    {"Classic 1.9", 1, 1, {255,90,90}, {160,70,70}, false},
-    {"Neon Glow", 18, 12, {0,255,210}, {255,20,140}, false},
-    {"Minimal Dark", 10, 5, {95,95,115}, {35,35,45}, false},
-    {"Atmospheric", 15, 9, {190,140,255}, {70,50,110}, false},
-    {"Locked In Gluttony", 10, 5, {230,35,30}, {85,20,18}, true},
-    {"Infernal", 10, 5, {255,50,40}, {50,12,12}, true},
-    {"Frozen Hell", 14, 8, {180,220,255}, {40,50,70}, false},
+    {"Modern Clean", 13, 7, {170,200,255}, {90,130,190}, {200,230,255}, false},
+    {"Classic 1.9", 1, 1, {255,90,90}, {160,70,70}, {255,180,100}, false},
+    {"Neon Glow", 18, 12, {0,255,210}, {255,20,140}, {80,255,255}, false},
+    {"Minimal Dark", 10, 5, {95,95,115}, {35,35,45}, {120,120,150}, false},
+    {"Atmospheric", 15, 9, {190,140,255}, {70,50,110}, {170,130,255}, false},
+    {"Locked In Gluttony", 10, 5, {230,35,30}, {85,20,18}, {255,95,25}, true},
+    {"Infernal", 10, 5, {255,50,40}, {50,12,12}, {255,70,20}, true},
+    {"Frozen Hell", 14, 8, {180,220,255}, {40,50,70}, {255,80,80}, false},
 };
 
 static int g_selected = 5;
 
+// Common glow / detail / fire object IDs
+static const int GLOW_STRAIGHT = 1011;
+static const int GLOW_CORNER = 1012;
+static const int GLOW_SMALL = 1009;
+static const int GLOW_MEDIUM = 503;
+static const int FIRE_LARGE = 920;
+static const int FIRE_THIN = 923;
+static const int DETAIL_3DL = 507;
+
+static bool isSpike(int id) {
+    static const int ids[] = {
+        8, 39, 103, 392, 393, 394, 395, 396, 397, 398,
+        458, 459, 460, 461, 462, 463, 464, 465, 1011, 1012, 1013
+    };
+    for (int s : ids) if (s == id) return true;
+    return false;
+}
+
+static bool isSolidBlock(int id) {
+    static const int ids[] = {
+        1, 2, 3, 4, 5, 6, 7, 40, 41, 42, 43, 44, 45, 46, 47,
+        211, 212, 213, 215, 216, 217, 218, 219, 220
+    };
+    for (int b : ids) if (b == id) return true;
+    return false;
+}
+
+static void colorObject(GameObject* obj, ccColor3B col) {
+    if (!obj) return;
+    obj->setObjectColor(col);
+    obj->setColor(col);
+}
+
+static void placeDeco(LevelEditorLayer* editor, int objID, CCPoint pos, ccColor3B col, float scale = 1.f) {
+    auto* obj = editor->createObject(objID, pos, true);
+    if (!obj) return;
+    colorObject(obj, col);
+    if (scale != 1.f) {
+        obj->setScale(scale);
+    }
+    // put deco slightly behind structure
+    obj->m_zOrder = -2;
+}
+
 static void applyTemplate(LevelEditorLayer* editor, Template const& t) {
     if (!editor || !editor->m_levelSettings) return;
 
-    // Save settings
+    // Background + ground
     editor->m_levelSettings->m_backgroundIndex = t.bg;
     editor->m_levelSettings->m_groundIndex = t.ground;
-
-    // Force editor to rebuild background + ground so you actually see the change
     editor->createBackground(t.bg);
     editor->createGroundLayer(t.ground, editor->m_levelSettings->m_groundLineIndex);
     editor->updateLevelColors();
 
     if (!editor->m_objects) {
-        log::info("Applied BG/ground only (no objects)");
+        log::info("No objects in level");
         return;
     }
 
-    static const int spikes[] = {
-        8, 39, 103, 392, 393, 394, 395, 396, 397, 398,
-        458, 459, 460, 461, 462, 463, 464, 465, 1011, 1012, 1013
-    };
-    static const int blocks[] = {
-        1, 2, 3, 4, 5, 6, 7, 40, 41, 42, 43, 44, 45, 46, 47
-    };
-
-    int spikeCount = 0;
-    int blockCount = 0;
-
+    // Snapshot of existing objects so we don't iterate newly created ones forever
+    std::vector<GameObject*> existing;
+    existing.reserve(editor->m_objects->count());
     for (auto* obj : CCArrayExt<GameObject*>(editor->m_objects)) {
-        if (!obj) continue;
+        if (obj) existing.push_back(obj);
+    }
+
+    int colored = 0;
+    int placed = 0;
+
+    for (auto* obj : existing) {
         int id = obj->m_objectID;
+        auto pos = obj->getPosition();
 
-        bool isSpike = false;
-        for (int s : spikes) if (s == id) { isSpike = true; break; }
+        if (isSpike(id)) {
+            colorObject(obj, t.spikeCol);
+            ++colored;
 
-        bool isBlock = false;
-        for (int b : blocks) if (b == id) { isBlock = true; break; }
+            // glow under / behind spikes
+            placeDeco(editor, GLOW_SMALL, pos + CCPoint{0.f, -8.f}, t.glowCol, 0.7f);
+            ++placed;
 
-        if (isSpike) {
-            obj->setObjectColor(t.spikeCol);
-            obj->setColor(t.spikeCol);
-            ++spikeCount;
-        } else if (isBlock) {
-            obj->setObjectColor(t.blockCol);
-            obj->setColor(t.blockCol);
-            ++blockCount;
+            if (t.hell) {
+                placeDeco(editor, FIRE_THIN, pos + CCPoint{0.f, 12.f}, t.glowCol, 0.55f);
+                ++placed;
+            }
+        }
+        else if (isSolidBlock(id)) {
+            colorObject(obj, t.blockCol);
+            ++colored;
+
+            // glow along blocks (looks like outline/glow)
+            placeDeco(editor, GLOW_STRAIGHT, pos, t.glowCol, 0.9f);
+            ++placed;
+
+            // occasional corner glow
+            if (((int)pos.x + (int)pos.y) % 60 == 0) {
+                placeDeco(editor, GLOW_CORNER, pos + CCPoint{15.f, 15.f}, t.glowCol, 0.75f);
+                ++placed;
+            }
+
+            // hell theme: fire on some blocks
+            if (t.hell && ((int)pos.x % 90 == 0)) {
+                placeDeco(editor, FIRE_LARGE, pos + CCPoint{0.f, 20.f}, t.glowCol, 0.5f);
+                ++placed;
+            }
+
+            // light 3DL accent
+            if (((int)pos.x) % 120 == 0) {
+                placeDeco(editor, DETAIL_3DL, pos + CCPoint{0.f, 5.f}, t.blockCol, 0.8f);
+                ++placed;
+            }
         }
     }
 
-    log::info("Applied '{}' | spikes={} blocks={} bg={} ground={}",
-        t.name, spikeCount, blockCount, t.bg, t.ground);
+    log::info("Applied '{}' | colored={} | deco placed={}", t.name, colored, placed);
 }
 
 class AutoDecoPopup : public FLAlertLayer {
@@ -160,13 +226,14 @@ public:
             FLAlertLayer::create("Error", "Open the level editor first!", "OK")->show();
             return;
         }
+
         applyTemplate(editor, g_templates[g_selected]);
         this->keyBackClicked();
 
         auto& t = g_templates[g_selected];
         std::string msg = t.hell
-            ? std::string("<cr>") + t.name + "</c> applied!\nWelcome to Hell."
-            : std::string("Applied: ") + t.name;
+            ? std::string("<cr>") + t.name + "</c> applied!\nGlow + fire deco added."
+            : std::string("Applied: ") + t.name + "\nGlow deco placed on structure.";
         FLAlertLayer::create("AutoDeco", msg, "OK")->show();
     }
 
@@ -193,36 +260,15 @@ class $modify(MyEditorUI, EditorUI) {
         );
         selectBtn->setScale(0.85f);
 
-        bool added = false;
-        const char* leftMenus[] = {
-            "toolbar-menu",
-            "left-toolbar-menu",
-            "playtest-menu",
-            "settings-menu",
-            "editor-buttons-menu"
-        };
-
-        for (auto id : leftMenus) {
-            if (auto menu = typeinfo_cast<CCMenu*>(this->getChildByID(id))) {
-                menu->addChild(autoDecoBtn);
-                menu->addChild(selectBtn);
-                menu->updateLayout();
-                added = true;
-                break;
-            }
-        }
-
-        if (!added) {
-            auto winSize = CCDirector::get()->getWinSize();
-            auto menu = CCMenu::create();
-            menu->setID("autodeco-menu"_spr);
-            menu->setPosition({55.f, winSize.height * 0.42f});
-            autoDecoBtn->setPosition({0.f, 18.f});
-            selectBtn->setPosition({0.f, -18.f});
-            menu->addChild(autoDecoBtn);
-            menu->addChild(selectBtn);
-            this->addChild(menu);
-        }
+        auto winSize = CCDirector::get()->getWinSize();
+        auto menu = CCMenu::create();
+        menu->setID("autodeco-menu"_spr);
+        menu->setPosition({55.f, winSize.height * 0.42f});
+        autoDecoBtn->setPosition({0.f, 18.f});
+        selectBtn->setPosition({0.f, -18.f});
+        menu->addChild(autoDecoBtn);
+        menu->addChild(selectBtn);
+        this->addChild(menu);
 
         return true;
     }
