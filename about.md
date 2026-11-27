@@ -1,5 +1,5 @@
 # AutoDeco
 
-Automatic level decoration mod for Geometry Dash.
+Automatic level decoration for Geometry Dash.
 
-Includes templates (including Locked In Gluttony hell theme), Select All button and background controls.
+Templates including **Locked In Gluttony** hell theme.

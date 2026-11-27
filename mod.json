@@ -1,33 +1,19 @@
 {
-  "geode": "6.0.0",
-  "gd": {
-    "win": "2.2091",
-    "android": "2.2091",
-    "mac": "2.2091",
-    "ios": "2.2091"
-  },
-  "id": "adamsanchezsh.autodeco",
-  "name": "AutoDeco",
-  "version": "1.2.0",
-  "developer": "adamsanchezsh",
-  "description": "Automatic level decoration with high quality templates. Supports custom colors, backgrounds and the special Locked In Gluttony hell theme.",
-  "repository": "https://github.com/adamsanchezsh-ui/GD-AutoDeco",
-  "tags": ["editor", "utility", "decoration", "quality-of-life"],
-  "dependencies": {
-    "geode.node-ids": ">=1.20.0"
-  },
-  "settings": {
-    "default-template": {
-      "name": "Default Template",
-      "description": "Which template is selected by default",
-      "type": "string",
-      "default": "Locked In Gluttony"
-    }
-  },
-  "resources": {
-    "spritesheets": [],
-    "sprites": [],
-    "fonts": [],
-    "files": []
-  }
+	"geode": "6.0.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "adamsanchezsh.autodeco",
+	"name": "AutoDeco",
+	"version": "1.2.0",
+	"developer": "adamsanchezsh",
+	"description": "Auto decoration mod with templates including Locked In Gluttony",
+	"repository": "https://github.com/adamsanchezsh-ui/GD-AutoDeco",
+	"tags": ["editor", "utility", "decoration"],
+	"dependencies": {
+		"geode.node-ids": ">=1.20.0"
+	}
 }
