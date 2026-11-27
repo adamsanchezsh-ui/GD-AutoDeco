@@ -9,8 +9,6 @@ protected:
     CCMenu* m_templateMenu = nullptr;
     int m_selectedIndex = 0;
     std::vector<DecoTemplate> m_templates;
-
-    // Customization
     int m_customBG = 10;
     int m_customGround = 5;
 

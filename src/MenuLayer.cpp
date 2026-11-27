@@ -4,7 +4,7 @@
 using namespace geode::prelude;
 
 AutoDecoMenu* AutoDecoMenu::create() {
-    auto ret = new AutoDecoMenu();
+    auto* ret = new AutoDecoMenu();
     if (ret && ret->init()) {
         ret->autorelease();
         return ret;
@@ -17,19 +17,19 @@ bool AutoDecoMenu::init() {
     if (!FLAlertLayer::init(150)) return false;
 
     m_templates = AutoDeco::getTemplates();
-    auto winSize = CCDirector::get()->getWinSize();
+    auto winSize = CCDirector::sharedDirector()->getWinSize();
 
-    auto bg = CCScale9Sprite::create("GJ_square01.png");
+    auto* bg = CCScale9Sprite::create("GJ_square01.png");
     bg->setContentSize({420.f, 340.f});
     bg->setPosition(winSize / 2);
     m_mainLayer->addChild(bg);
 
-    auto title = CCLabelBMFont::create("AutoDeco", "bigFont.fnt");
+    auto* title = CCLabelBMFont::create("AutoDeco", "bigFont.fnt");
     title->setScale(0.7f);
     title->setPosition({winSize.width / 2, winSize.height / 2 + 140.f});
     m_mainLayer->addChild(title);
 
-    auto subtitle = CCLabelBMFont::create("Templates + Background", "chatFont.fnt");
+    auto* subtitle = CCLabelBMFont::create("Select template", "chatFont.fnt");
     subtitle->setScale(0.5f);
     subtitle->setColor({170, 170, 170});
     subtitle->setPosition({winSize.width / 2, winSize.height / 2 + 115.f});
@@ -37,37 +37,37 @@ bool AutoDecoMenu::init() {
 
     setupMenu();
 
-    auto applyBtn = CCMenuItemSpriteExtra::create(
-        ButtonSprite::create("Apply Template", "bigFont.fnt", "GJ_button_01.png", 0.6f),
+    auto* applyBtn = CCMenuItemSpriteExtra::create(
+        ButtonSprite::create("Apply", "bigFont.fnt", "GJ_button_01.png", 0.6f),
         this, menu_selector(AutoDecoMenu::onApply)
     );
-    applyBtn->setPosition({winSize.width / 2 - 100.f, winSize.height / 2 - 135.f});
+    applyBtn->setPosition({winSize.width / 2 - 90.f, winSize.height / 2 - 135.f});
 
-    auto closeBtn = CCMenuItemSpriteExtra::create(
+    auto* closeBtn = CCMenuItemSpriteExtra::create(
         ButtonSprite::create("Close", "bigFont.fnt", "GJ_button_06.png", 0.6f),
         this, menu_selector(AutoDecoMenu::onClose)
     );
-    closeBtn->setPosition({winSize.width / 2 + 100.f, winSize.height / 2 - 135.f});
+    closeBtn->setPosition({winSize.width / 2 + 90.f, winSize.height / 2 - 135.f});
 
-    auto prevBG = CCMenuItemSpriteExtra::create(
+    auto* prevBG = CCMenuItemSpriteExtra::create(
         ButtonSprite::create("< BG", "bigFont.fnt", "GJ_button_04.png", 0.45f),
         this, menu_selector(AutoDecoMenu::onPrevBG)
     );
-    prevBG->setPosition({winSize.width / 2 - 130.f, winSize.height / 2 - 95.f});
+    prevBG->setPosition({winSize.width / 2 - 120.f, winSize.height / 2 - 95.f});
 
-    auto nextBG = CCMenuItemSpriteExtra::create(
+    auto* nextBG = CCMenuItemSpriteExtra::create(
         ButtonSprite::create("BG >", "bigFont.fnt", "GJ_button_04.png", 0.45f),
         this, menu_selector(AutoDecoMenu::onNextBG)
     );
-    nextBG->setPosition({winSize.width / 2 + 130.f, winSize.height / 2 - 95.f});
+    nextBG->setPosition({winSize.width / 2 + 120.f, winSize.height / 2 - 95.f});
 
-    auto applyBG = CCMenuItemSpriteExtra::create(
-        ButtonSprite::create("Apply BG Only", "bigFont.fnt", "GJ_button_05.png", 0.5f),
+    auto* applyBG = CCMenuItemSpriteExtra::create(
+        ButtonSprite::create("Apply BG", "bigFont.fnt", "GJ_button_05.png", 0.5f),
         this, menu_selector(AutoDecoMenu::onCustomBG)
     );
     applyBG->setPosition({winSize.width / 2, winSize.height / 2 - 95.f});
 
-    auto bottomMenu = CCMenu::create();
+    auto* bottomMenu = CCMenu::create();
     bottomMenu->setPosition({0.f, 0.f});
     bottomMenu->addChild(applyBtn);
     bottomMenu->addChild(closeBtn);
@@ -82,23 +82,22 @@ bool AutoDecoMenu::init() {
 }
 
 void AutoDecoMenu::setupMenu() {
-    auto winSize = CCDirector::get()->getWinSize();
+    auto winSize = CCDirector::sharedDirector()->getWinSize();
     m_templateMenu = CCMenu::create();
     m_templateMenu->setPosition({0.f, 0.f});
 
     float startY = winSize.height / 2 + 80.f;
-    float spacing = 26.f;
 
     for (size_t i = 0; i < m_templates.size(); ++i) {
-        auto& tmpl = m_templates[i];
+        auto const& tmpl = m_templates[i];
         std::string name = tmpl.isHellTheme ? ("> " + tmpl.name + " <") : tmpl.name;
 
-        auto label = CCLabelBMFont::create(name.c_str(), "bigFont.fnt");
+        auto* label = CCLabelBMFont::create(name.c_str(), "bigFont.fnt");
         label->setScale(0.40f);
 
-        auto btn = CCMenuItemSpriteExtra::create(label, this, menu_selector(AutoDecoMenu::onTemplateSelect));
+        auto* btn = CCMenuItemSpriteExtra::create(label, this, menu_selector(AutoDecoMenu::onTemplateSelect));
         btn->setTag(static_cast<int>(i));
-        btn->setPosition({winSize.width / 2, startY - i * spacing});
+        btn->setPosition({winSize.width / 2, startY - static_cast<float>(i) * 26.f});
 
         if (static_cast<int>(i) == m_selectedIndex) {
             label->setColor(tmpl.isHellTheme ? ccColor3B{255, 70, 50} : ccColor3B{100, 255, 150});
@@ -111,43 +110,41 @@ void AutoDecoMenu::setupMenu() {
 }
 
 void AutoDecoMenu::onTemplateSelect(CCObject* sender) {
-    auto btn = static_cast<CCMenuItemSpriteExtra*>(sender);
+    auto* btn = static_cast<CCMenuItemSpriteExtra*>(sender);
     m_selectedIndex = btn->getTag();
 
     for (auto* child : CCArrayExt<CCNode*>(m_templateMenu->getChildren())) {
-        if (auto item = typeinfo_cast<CCMenuItemSpriteExtra*>(child)) {
-            if (auto label = typeinfo_cast<CCLabelBMFont*>(item->getNormalImage())) {
+        if (auto* item = typeinfo_cast<CCMenuItemSpriteExtra*>(child)) {
+            if (auto* label = typeinfo_cast<CCLabelBMFont*>(item->getNormalImage())) {
                 int tag = item->getTag();
                 bool isHell = m_templates[tag].isHellTheme;
-                if (tag == m_selectedIndex) {
-                    label->setColor(isHell ? ccColor3B{255, 70, 50} : ccColor3B{100, 255, 150});
-                } else {
-                    label->setColor(isHell ? ccColor3B{200, 90, 70} : ccColor3B{210, 210, 210});
-                }
+                label->setColor(tag == m_selectedIndex
+                    ? (isHell ? ccColor3B{255, 70, 50} : ccColor3B{100, 255, 150})
+                    : (isHell ? ccColor3B{200, 90, 70} : ccColor3B{210, 210, 210}));
             }
         }
     }
 }
 
 void AutoDecoMenu::onApply(CCObject*) {
-    auto editor = LevelEditorLayer::get();
+    auto* editor = LevelEditorLayer::get();
     if (!editor) {
         FLAlertLayer::create("Error", "You must be in the level editor!", "OK")->show();
         return;
     }
 
-    const auto& tmpl = m_templates[m_selectedIndex];
+    auto const& tmpl = m_templates[m_selectedIndex];
     AutoDeco::applyTemplate(editor, tmpl);
     this->keyBackClicked();
 
     std::string msg = tmpl.isHellTheme
-        ? "<cr>" + tmpl.name + "</c> applied.\nGate opens... welcome to Hell."
-        : "Template <cy>" + tmpl.name + "</c> applied!";
-    FLAlertLayer::create("AutoDeco", msg, "Nice")->show();
+        ? "<cr>" + tmpl.name + "</c> applied!\nWelcome to Hell."
+        : "Template applied: " + tmpl.name;
+    FLAlertLayer::create("AutoDeco", msg, "OK")->show();
 }
 
 void AutoDecoMenu::onCustomBG(CCObject*) {
-    auto editor = LevelEditorLayer::get();
+    auto* editor = LevelEditorLayer::get();
     if (!editor) return;
     AutoDeco::setBackground(editor, m_customBG, m_customGround);
     FLAlertLayer::create("Background", "Background applied!", "OK")->show();

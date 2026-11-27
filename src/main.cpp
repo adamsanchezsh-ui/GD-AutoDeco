@@ -7,9 +7,11 @@ using namespace geode::prelude;
 
 class $modify(MyEditorUI, EditorUI) {
     bool init(LevelEditorLayer* lel) {
-        if (!EditorUI::init(lel)) return false;
+        if (!EditorUI::init(lel)) {
+            return false;
+        }
 
-        auto winSize = CCDirector::get()->getWinSize();
+        auto winSize = CCDirector::sharedDirector()->getWinSize();
 
         auto autoDecoBtn = CCMenuItemSpriteExtra::create(
             ButtonSprite::create("AutoDeco", "bigFont.fnt", "GJ_button_01.png", 0.55f),
@@ -23,21 +25,17 @@ class $modify(MyEditorUI, EditorUI) {
             menu_selector(MyEditorUI::onSelectAll)
         );
 
-        auto menu = this->getChildByID("toolbar-toggles-menu");
-        if (menu) {
-            menu->addChild(autoDecoBtn);
-            menu->addChild(selectAllBtn);
-            menu->updateLayout();
-        } else {
-            auto fallbackMenu = CCMenu::create();
-            fallbackMenu->setID("autodeco-menu");
-            fallbackMenu->setPosition({winSize.width - 70.f, winSize.height - 50.f});
-            autoDecoBtn->setPosition({0.f, 20.f});
-            selectAllBtn->setPosition({0.f, -20.f});
-            fallbackMenu->addChild(autoDecoBtn);
-            fallbackMenu->addChild(selectAllBtn);
-            this->addChild(fallbackMenu);
-        }
+        // Fallback menu - always works
+        auto menu = CCMenu::create();
+        menu->setID("autodeco-menu"_spr);
+        menu->setPosition({winSize.width - 80.f, winSize.height - 60.f});
+
+        autoDecoBtn->setPosition({0.f, 25.f});
+        selectAllBtn->setPosition({0.f, -15.f});
+
+        menu->addChild(autoDecoBtn);
+        menu->addChild(selectAllBtn);
+        this->addChild(menu);
 
         return true;
     }
@@ -47,10 +45,20 @@ class $modify(MyEditorUI, EditorUI) {
     }
 
     void onSelectAll(CCObject*) {
-        this->selectAll();
+        // Safe select all
+        if (auto editor = LevelEditorLayer::get()) {
+            if (auto objects = editor->m_objects) {
+                this->deselectAll();
+                for (auto obj : CCArrayExt<GameObject*>(objects)) {
+                    if (obj) {
+                        this->selectObject(obj, false);
+                    }
+                }
+            }
+        }
     }
 };
 
 $on_mod(Loaded) {
-    log::info("AutoDeco loaded!");
+    log::info("AutoDeco loaded successfully");
 }

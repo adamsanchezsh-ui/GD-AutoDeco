@@ -23,93 +23,39 @@ void AutoDeco::applyBackground(LevelEditorLayer* editor, int bgID, int groundID)
     if (!editor || !editor->m_levelSettings) return;
     editor->m_levelSettings->m_backgroundID = bgID;
     editor->m_levelSettings->m_groundID = groundID;
-    log::info("BG {} | Ground {}", bgID, groundID);
 }
 
-void AutoDeco::adjustSpikes(LevelEditorLayer* editor, const DecoTemplate& tmpl) {
-    if (!editor || !editor->m_objects) return;
+void AutoDeco::setBackground(LevelEditorLayer* editor, int bgID, int groundID) {
+    applyBackground(editor, bgID, groundID);
+}
+
+void AutoDeco::applyTemplate(LevelEditorLayer* editor, DecoTemplate const& tmpl) {
+    if (!editor) return;
+
+    applyBackground(editor, tmpl.backgroundID, tmpl.groundID);
+
+    if (!editor->m_objects) return;
 
     static const std::vector<int> spikeIDs = {
         8, 39, 103, 392, 393, 394, 395, 396, 397, 398,
-        458, 459, 460, 461, 462, 463, 464, 465,
-        1011, 1012, 1013
+        458, 459, 460, 461, 462, 463, 464, 465
     };
-
-    int count = 0;
-    for (auto* obj : CCArrayExt<GameObject*>(editor->m_objects)) {
-        if (!obj) continue;
-        if (std::find(spikeIDs.begin(), spikeIDs.end(), obj->m_objectID) != spikeIDs.end()) {
-            obj->setColor(tmpl.spikeColor);
-            ++count;
-        }
-    }
-    log::info("Colored {} spikes", count);
-}
-
-void AutoDeco::applyBlockColors(LevelEditorLayer* editor, const DecoTemplate& tmpl) {
-    if (!editor || !editor->m_objects) return;
 
     static const std::vector<int> blockIDs = {
         1, 2, 3, 4, 5, 6, 7, 40, 41, 42, 43, 44, 45, 46, 47
     };
 
-    int count = 0;
     for (auto* obj : CCArrayExt<GameObject*>(editor->m_objects)) {
         if (!obj) continue;
-        if (std::find(blockIDs.begin(), blockIDs.end(), obj->m_objectID) != blockIDs.end()) {
+        int id = obj->m_objectID;
+
+        if (std::find(spikeIDs.begin(), spikeIDs.end(), id) != spikeIDs.end()) {
+            obj->setColor(tmpl.spikeColor);
+        }
+        else if (std::find(blockIDs.begin(), blockIDs.end(), id) != blockIDs.end()) {
             obj->setColor(tmpl.blockColor);
-            ++count;
         }
     }
-    log::info("Colored {} blocks", count);
-}
 
-void AutoDeco::applyAccentColors(LevelEditorLayer* editor, const DecoTemplate& tmpl) {
-    if (!editor || !editor->m_objects) return;
-
-    static const std::vector<int> accentIDs = {918, 919, 920, 105, 106, 107, 108};
-
-    int count = 0;
-    for (auto* obj : CCArrayExt<GameObject*>(editor->m_objects)) {
-        if (!obj) continue;
-        if (std::find(accentIDs.begin(), accentIDs.end(), obj->m_objectID) != accentIDs.end()) {
-            obj->setColor(tmpl.accentColor);
-            ++count;
-        }
-    }
-    log::info("Colored {} accents", count);
-}
-
-void AutoDeco::applyHellThemeExtras(LevelEditorLayer* editor, const DecoTemplate& tmpl) {
-    if (!tmpl.isHellTheme) return;
-    applyAccentColors(editor, tmpl);
-}
-
-void AutoDeco::refreshEditor(LevelEditorLayer* editor) {}
-
-void AutoDeco::applyTemplate(LevelEditorLayer* editor, const DecoTemplate& tmpl) {
-    if (!editor) return;
-    log::info("Applying: {}", tmpl.name);
-    applyBackground(editor, tmpl.backgroundID, tmpl.groundID);
-    adjustSpikes(editor, tmpl);
-    applyBlockColors(editor, tmpl);
-    applyAccentColors(editor, tmpl);
-    if (tmpl.isHellTheme) applyHellThemeExtras(editor, tmpl);
-    refreshEditor(editor);
-}
-
-void AutoDeco::applyCustomColors(LevelEditorLayer* editor, ccColor3B spike, ccColor3B block, ccColor3B accent) {
-    if (!editor) return;
-    DecoTemplate custom;
-    custom.spikeColor = spike;
-    custom.blockColor = block;
-    custom.accentColor = accent;
-    custom.isHellTheme = false;
-    adjustSpikes(editor, custom);
-    applyBlockColors(editor, custom);
-    applyAccentColors(editor, custom);
-}
-
-void AutoDeco::setBackground(LevelEditorLayer* editor, int bgID, int groundID) {
-    applyBackground(editor, bgID, groundID);
+    log::info("Applied template: {}", tmpl.name);
 }
