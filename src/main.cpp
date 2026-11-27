@@ -32,8 +32,9 @@ static int g_selected = 5; // default Locked In Gluttony
 static void applyTemplate(LevelEditorLayer* editor, Template const& t) {
     if (!editor || !editor->m_levelSettings) return;
 
-    editor->m_levelSettings->m_backgroundID = t.bg;
-    editor->m_levelSettings->m_groundID = t.ground;
+    // GD 2.2091 renamed these fields
+    editor->m_levelSettings->m_backgroundIndex = t.bg;
+    editor->m_levelSettings->m_groundIndex = t.ground;
 
     if (!editor->m_objects) return;
 
@@ -129,7 +130,6 @@ public:
 
     void onSelect(CCObject* sender) {
         g_selected = static_cast<CCNode*>(sender)->getTag();
-        // rebuild would be nicer, for now just store
     }
 
     void onApply(CCObject*) {
