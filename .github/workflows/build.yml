@@ -16,7 +16,6 @@ jobs:
         id: build
         uses: geode-sdk/build-geode-mod@main
         with:
-          # Use the version from mod.json
           sdk: given
 
       - name: Upload .geode artifact
@@ -24,4 +23,5 @@ jobs:
         with:
           name: AutoDeco
           path: ${{ steps.build.outputs.build-output }}
-          retention-days: 30
+          retention-days: 14
+          if-no-files-found: warn
