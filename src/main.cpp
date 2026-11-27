@@ -31,13 +31,30 @@ static int g_selected = 5;
 static void applyTemplate(LevelEditorLayer* editor, Template const& t) {
     if (!editor || !editor->m_levelSettings) return;
 
+    // Save settings
     editor->m_levelSettings->m_backgroundIndex = t.bg;
     editor->m_levelSettings->m_groundIndex = t.ground;
 
-    if (!editor->m_objects) return;
+    // Force editor to rebuild background + ground so you actually see the change
+    editor->createBackground(t.bg);
+    editor->createGroundLayer(t.ground, editor->m_levelSettings->m_groundLineIndex);
+    editor->updateLevelColors();
 
-    static const int spikes[] = {8, 39, 103, 392, 393, 394, 395, 396, 397, 398, 458, 459, 460, 461, 462, 463, 464, 465};
-    static const int blocks[] = {1, 2, 3, 4, 5, 6, 7, 40, 41, 42, 43, 44, 45, 46, 47};
+    if (!editor->m_objects) {
+        log::info("Applied BG/ground only (no objects)");
+        return;
+    }
+
+    static const int spikes[] = {
+        8, 39, 103, 392, 393, 394, 395, 396, 397, 398,
+        458, 459, 460, 461, 462, 463, 464, 465, 1011, 1012, 1013
+    };
+    static const int blocks[] = {
+        1, 2, 3, 4, 5, 6, 7, 40, 41, 42, 43, 44, 45, 46, 47
+    };
+
+    int spikeCount = 0;
+    int blockCount = 0;
 
     for (auto* obj : CCArrayExt<GameObject*>(editor->m_objects)) {
         if (!obj) continue;
@@ -49,11 +66,19 @@ static void applyTemplate(LevelEditorLayer* editor, Template const& t) {
         bool isBlock = false;
         for (int b : blocks) if (b == id) { isBlock = true; break; }
 
-        if (isSpike) obj->setColor(t.spikeCol);
-        else if (isBlock) obj->setColor(t.blockCol);
+        if (isSpike) {
+            obj->setObjectColor(t.spikeCol);
+            obj->setColor(t.spikeCol);
+            ++spikeCount;
+        } else if (isBlock) {
+            obj->setObjectColor(t.blockCol);
+            obj->setColor(t.blockCol);
+            ++blockCount;
+        }
     }
 
-    log::info("Applied template: {}", t.name);
+    log::info("Applied '{}' | spikes={} blocks={} bg={} ground={}",
+        t.name, spikeCount, blockCount, t.bg, t.ground);
 }
 
 class AutoDecoPopup : public FLAlertLayer {
@@ -139,7 +164,9 @@ public:
         this->keyBackClicked();
 
         auto& t = g_templates[g_selected];
-        std::string msg = t.hell ? std::string("<cr>") + t.name + "</c> applied!\nWelcome to Hell." : std::string("Applied: ") + t.name;
+        std::string msg = t.hell
+            ? std::string("<cr>") + t.name + "</c> applied!\nWelcome to Hell."
+            : std::string("Applied: ") + t.name;
         FLAlertLayer::create("AutoDeco", msg, "OK")->show();
     }
 
@@ -152,7 +179,6 @@ class $modify(MyEditorUI, EditorUI) {
     bool init(LevelEditorLayer* layer) {
         if (!EditorUI::init(layer)) return false;
 
-        // Small buttons next to the left toolbar / play area
         auto autoDecoBtn = CCMenuItemSpriteExtra::create(
             ButtonSprite::create("AD", "bigFont.fnt", "GJ_button_01.png", 0.35f),
             this,
@@ -167,10 +193,7 @@ class $modify(MyEditorUI, EditorUI) {
         );
         selectBtn->setScale(0.85f);
 
-        // Try to put into left side menus first
         bool added = false;
-
-        // Common left toolbar IDs in Geode node-ids
         const char* leftMenus[] = {
             "toolbar-menu",
             "left-toolbar-menu",
@@ -189,17 +212,13 @@ class $modify(MyEditorUI, EditorUI) {
             }
         }
 
-        // Fallback: fixed position on left, under the gear / near play
         if (!added) {
             auto winSize = CCDirector::get()->getWinSize();
             auto menu = CCMenu::create();
             menu->setID("autodeco-menu"_spr);
-            // left side, roughly next to play / gear area
             menu->setPosition({55.f, winSize.height * 0.42f});
-
             autoDecoBtn->setPosition({0.f, 18.f});
             selectBtn->setPosition({0.f, -18.f});
-
             menu->addChild(autoDecoBtn);
             menu->addChild(selectBtn);
             this->addChild(menu);
