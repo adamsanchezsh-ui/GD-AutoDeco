@@ -6,7 +6,6 @@
 
 using namespace geode::prelude;
 
-// Simple templates
 struct Template {
     const char* name;
     int bg;
@@ -27,12 +26,11 @@ static std::vector<Template> g_templates = {
     {"Frozen Hell", 14, 8, {180,220,255}, {40,50,70}, false},
 };
 
-static int g_selected = 5; // default Locked In Gluttony
+static int g_selected = 5;
 
 static void applyTemplate(LevelEditorLayer* editor, Template const& t) {
     if (!editor || !editor->m_levelSettings) return;
 
-    // GD 2.2091 renamed these fields
     editor->m_levelSettings->m_backgroundIndex = t.bg;
     editor->m_levelSettings->m_groundIndex = t.ground;
 
@@ -58,7 +56,6 @@ static void applyTemplate(LevelEditorLayer* editor, Template const& t) {
     log::info("Applied template: {}", t.name);
 }
 
-// ===== Simple menu =====
 class AutoDecoPopup : public FLAlertLayer {
 public:
     static AutoDecoPopup* create() {
@@ -151,32 +148,62 @@ public:
     }
 };
 
-// ===== EditorUI hook =====
 class $modify(MyEditorUI, EditorUI) {
     bool init(LevelEditorLayer* layer) {
         if (!EditorUI::init(layer)) return false;
 
-        auto winSize = CCDirector::get()->getWinSize();
-
-        auto btn = CCMenuItemSpriteExtra::create(
-            ButtonSprite::create("AutoDeco", "bigFont.fnt", "GJ_button_01.png", 0.5f),
+        // Small buttons next to the left toolbar / play area
+        auto autoDecoBtn = CCMenuItemSpriteExtra::create(
+            ButtonSprite::create("AD", "bigFont.fnt", "GJ_button_01.png", 0.35f),
             this,
             menu_selector(MyEditorUI::onAutoDeco)
         );
+        autoDecoBtn->setScale(0.85f);
 
         auto selectBtn = CCMenuItemSpriteExtra::create(
-            ButtonSprite::create("Select All", "bigFont.fnt", "GJ_button_02.png", 0.5f),
+            ButtonSprite::create("All", "bigFont.fnt", "GJ_button_02.png", 0.35f),
             this,
             menu_selector(MyEditorUI::onSelectAll)
         );
+        selectBtn->setScale(0.85f);
 
-        auto menu = CCMenu::create();
-        menu->setPosition({winSize.width - 75.f, winSize.height - 55.f});
-        btn->setPosition({0.f, 20.f});
-        selectBtn->setPosition({0.f, -15.f});
-        menu->addChild(btn);
-        menu->addChild(selectBtn);
-        this->addChild(menu);
+        // Try to put into left side menus first
+        bool added = false;
+
+        // Common left toolbar IDs in Geode node-ids
+        const char* leftMenus[] = {
+            "toolbar-menu",
+            "left-toolbar-menu",
+            "playtest-menu",
+            "settings-menu",
+            "editor-buttons-menu"
+        };
+
+        for (auto id : leftMenus) {
+            if (auto menu = typeinfo_cast<CCMenu*>(this->getChildByID(id))) {
+                menu->addChild(autoDecoBtn);
+                menu->addChild(selectBtn);
+                menu->updateLayout();
+                added = true;
+                break;
+            }
+        }
+
+        // Fallback: fixed position on left, under the gear / near play
+        if (!added) {
+            auto winSize = CCDirector::get()->getWinSize();
+            auto menu = CCMenu::create();
+            menu->setID("autodeco-menu"_spr);
+            // left side, roughly next to play / gear area
+            menu->setPosition({55.f, winSize.height * 0.42f});
+
+            autoDecoBtn->setPosition({0.f, 18.f});
+            selectBtn->setPosition({0.f, -18.f});
+
+            menu->addChild(autoDecoBtn);
+            menu->addChild(selectBtn);
+            this->addChild(menu);
+        }
 
         return true;
     }
